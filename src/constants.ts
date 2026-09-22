@@ -21,6 +21,7 @@ export const ENERGY_BAR_HEIGHT = 2;
 export const ENERGY_BAR_OFFSET_Y = 25;
 
 export const PROJECTILE_RADIUS = 4;
+export const PROJECTILE_TRAIL_LENGTH = 26;
 export const PROJECTILE_SPEED = 420;
 export const PROJECTILE_MAX_LIFETIME_MS = 5000;
 export const PROJECTILE_GRAVITY_CONSTANT = 5000;

@@ -1,7 +1,7 @@
 import {
   SHIP_MARGIN_RIGHT, SHIP_MAX_ENERGY, SHIP_COLOR, SHIP_COLOR_RGB,
   SHIP_MAX_ASTEROID_DISTANCE_PX,
-  PROJECTILE_SPEED, PROJECTILE_RADIUS,
+  PROJECTILE_SPEED, PROJECTILE_RADIUS, PROJECTILE_TRAIL_LENGTH,
   PROJECTILE_SHIP_COLLISION_GRACE_MS, PROJECTILE_GRAVITY_CONSTANT,
   PROJECTILE_GRAVITY_MIN_DISTANCE, PROJECTILE_MAX_GRAVITY_ACCELERATION,
   ENERGY_BAR_WIDTH, ENERGY_BAR_HEIGHT, ENERGY_BAR_OFFSET_Y,
@@ -196,6 +196,51 @@ export function updateProjectiles(deltaSeconds: number, now: number): void {
   );
 }
 
+export function drawProjectileTrail(
+  zx: number,
+  zy: number,
+  vx: number,
+  vy: number,
+  rgb: string,
+  alpha: number,
+): void {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 1 || alpha <= 0) {
+    return;
+  }
+  const zoom = state.zoomLevel;
+  const ux = vx / speed;
+  const uy = vy / speed;
+  const head = PROJECTILE_RADIUS * zoom;
+  const length = PROJECTILE_TRAIL_LENGTH * zoom;
+  const headX = zx - ux * head;
+  const headY = zy - uy * head;
+  const tailX = zx - ux * length;
+  const tailY = zy - uy * length;
+  const gradient = context.createLinearGradient(
+    headX, headY, tailX, tailY,
+  );
+  gradient.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+  gradient.addColorStop(1, `rgba(${rgb}, 0)`);
+  context.save();
+  context.globalCompositeOperation = 'lighter';
+  context.strokeStyle = gradient;
+  context.lineCap = 'round';
+  context.lineWidth = PROJECTILE_RADIUS * 2.2 * zoom;
+  context.globalAlpha = 0.45;
+  context.beginPath();
+  context.moveTo(headX, headY);
+  context.lineTo(tailX, tailY);
+  context.stroke();
+  context.globalAlpha = 1;
+  context.lineWidth = PROJECTILE_RADIUS * 0.8 * zoom;
+  context.beginPath();
+  context.moveTo(headX, headY);
+  context.lineTo(tailX, tailY);
+  context.stroke();
+  context.restore();
+}
+
 export function drawProjectiles(now: number): void {
   for (const p of state.projectiles) {
     const alpha = Math.max(
@@ -204,6 +249,7 @@ export function drawProjectiles(now: number): void {
     );
     const zx = p.x * state.zoomLevel + (canvas.width * (1 - state.zoomLevel)) / 2;
     const zy = p.y * state.zoomLevel + (canvas.height * (1 - state.zoomLevel)) / 2;
+    drawProjectileTrail(zx, zy, p.vx, p.vy, SHIP_COLOR_RGB, alpha);
     context.fillStyle = `rgba(${SHIP_COLOR_RGB}, ${alpha})`;
     context.beginPath();
     context.arc(zx, zy, PROJECTILE_RADIUS * state.zoomLevel, 0, Math.PI * 2);

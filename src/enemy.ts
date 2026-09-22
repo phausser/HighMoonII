@@ -23,7 +23,7 @@ import {
   calculateProjectileEnergy,
 } from './physics.js';
 import { spawnParticles, triggerShake } from './particles.js';
-import { drawEnergyBar } from './ship.js';
+import { drawEnergyBar, drawProjectileTrail } from './ship.js';
 
 function makeEnemyShip(): EnemyShipState {
   const enemyColor = pickEnemyColor();
@@ -491,6 +491,7 @@ export function drawEnemyProjectiles(now: number): void {
     const zy = p.y * state.zoomLevel +
       (canvas.height * (1 - state.zoomLevel)) / 2;
     const rgb = p.colorRGB ?? ENEMY_COLORS[0].rgb;
+    drawProjectileTrail(zx, zy, p.vx, p.vy, rgb, alpha);
     context.fillStyle = `rgba(${rgb}, ${alpha})`;
     context.beginPath();
     context.arc(zx, zy, PROJECTILE_RADIUS * state.zoomLevel, 0, Math.PI * 2);
