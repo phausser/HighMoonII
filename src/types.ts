@@ -11,6 +11,10 @@ export type Asteroid = {
   mass: number;
   grayShade: number;
 };
+export type EnemyColor = {
+  fill: string;
+  rgb: string;
+};
 export type ShipState = {
   x: number;
   y: number;
@@ -34,6 +38,7 @@ export type Projectile = {
   vy: number;
   createdAt: number;
   canHitShipAfter: number;
+  colorRGB?: string;
 };
 export type Particle = {
   x: number;
@@ -59,4 +64,6 @@ export type EnemyShipState = {
   nextMoveAt: number;
   entering: boolean;
   respawnAt: number;
+  color: string;
+  colorRGB: string;
 };

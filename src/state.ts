@@ -6,6 +6,7 @@ import {
   SHIP_MAX_ENERGY, ENEMY_MAX_ENERGY, ENEMY_SPEED_Y, ENEMY_SPAWN_INTERVAL_MS,
   PROJECTILE_MAX_LIFETIME_MS,
 } from './constants.js';
+import { pickEnemyColor } from './utils.js';
 
 export const canvas = document.createElement("canvas");
 const contextMaybe = canvas.getContext("2d");
@@ -17,6 +18,8 @@ if (!contextMaybe) {
 export const context = contextMaybe;
 
 document.body.appendChild(canvas);
+
+const splashEnemyColor = pickEnemyColor();
 
 export const state = {
   stars: [] as Star[],
@@ -49,6 +52,8 @@ export const state = {
       nextMoveAt: -1,
       entering: false,
       respawnAt: -1,
+      color: splashEnemyColor.fill,
+      colorRGB: splashEnemyColor.rgb,
     } as EnemyShipState,
   ],
   input: {

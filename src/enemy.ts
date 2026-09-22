@@ -5,7 +5,7 @@ import {
   ENEMY_PROJECTILE_HOMING_ACCELERATION, ENEMY_STILL_THRESHOLD_MS,
   ENEMY_STILL_AIM_SPREAD_RAD, ENEMY_STILL_SIM_STEP,
   ENEMY_STILL_SIM_ANGLE_OFFSETS, ENEMY_STILL_SIM_Y_OFFSETS,
-  ENEMY_COLOR_RGB, ENEMY_SPEED_Y,
+  ENEMY_COLORS, ENEMY_SPEED_Y,
   ENEMY_MAX_COUNT, ENEMY_SPAWN_INTERVAL_MS,
   ENEMY_MIN_SEPARATION, ENEMY_SEPARATION_FORCE,
   ENEMY_MAX_ASTEROID_DISTANCE_PX, LEVEL_INTRO_MS,
@@ -15,7 +15,7 @@ import {
 } from './constants.js';
 import type { EnemyShipState, Projectile } from './types.js';
 import { state, canvas, context } from './state.js';
-import { clamp, randomBetween } from './utils.js';
+import { clamp, pickEnemyColor, randomBetween } from './utils.js';
 import { playShootSound } from './audio.js';
 import {
   isProjectileCollidingWithAsteroid,
@@ -26,6 +26,7 @@ import { spawnParticles, triggerShake } from './particles.js';
 import { drawEnergyBar } from './ship.js';
 
 function makeEnemyShip(): EnemyShipState {
+  const enemyColor = pickEnemyColor();
   return {
     x: 0,
     y: 0,
@@ -40,6 +41,8 @@ function makeEnemyShip(): EnemyShipState {
     nextMoveAt: -1,
     entering: false,
     respawnAt: -1,
+    color: enemyColor.fill,
+    colorRGB: enemyColor.rgb,
   };
 }
 
@@ -266,6 +269,7 @@ export function spawnEnemyProjectile(ship: EnemyShipState, now: number): void {
     vy: dy * PROJECTILE_SPEED,
     createdAt: now,
     canHitShipAfter: now + PROJECTILE_SHIP_COLLISION_GRACE_MS,
+    colorRGB: ship.colorRGB,
   });
   playShootSound(420);
 }
@@ -389,7 +393,7 @@ export function drawEnemyShip(): void {
     context.save();
     context.translate(zx, zy);
     context.rotate(ship.angle);
-    context.fillStyle = '#ff4444';
+    context.fillStyle = ship.color;
     context.beginPath();
     context.moveTo(zl / 2, 0);
     context.lineTo(-zl / 2, -zw / 2);
@@ -397,7 +401,7 @@ export function drawEnemyShip(): void {
     context.closePath();
     context.fill();
     context.restore();
-    drawEnergyBar(zx, zy, ship.energy, ENEMY_MAX_ENERGY, ENEMY_COLOR_RGB);
+    drawEnergyBar(zx, zy, ship.energy, ENEMY_MAX_ENERGY, ship.colorRGB);
   }
 }
 
@@ -407,10 +411,12 @@ export function updateEnemyProjectiles(
 ): void {
   const surviving: Projectile[] = [];
   const scr = Math.max(state.ship.length, state.ship.width) / 2;
+  const fallbackRGB = ENEMY_COLORS[0].rgb;
   for (const p of state.enemyProjectiles) {
+    const rgb = p.colorRGB ?? fallbackRGB;
     if (state.asteroids.some((c) => isProjectileCollidingWithAsteroid(p.x, p.y, c))) {
       spawnParticles(
-        p.x, p.y, calculateProjectileEnergy(p, now), '255, 68, 68', now,
+        p.x, p.y, calculateProjectileEnergy(p, now), rgb, now,
       );
       continue;
     }
@@ -420,7 +426,7 @@ export function updateEnemyProjectiles(
     ) {
       const e = calculateProjectileEnergy(p, now);
       state.ship.energy = Math.max(0, state.ship.energy - e);
-      spawnParticles(p.x, p.y, e, '255, 68, 68', now);
+      spawnParticles(p.x, p.y, e, rgb, now);
       triggerShake(now);
       continue;
     }
@@ -453,7 +459,7 @@ export function updateEnemyProjectiles(
     p.y += p.vy * deltaSeconds;
     if (state.asteroids.some((c) => isProjectileCollidingWithAsteroid(p.x, p.y, c))) {
       spawnParticles(
-        p.x, p.y, calculateProjectileEnergy(p, now), '255, 68, 68', now,
+        p.x, p.y, calculateProjectileEnergy(p, now), rgb, now,
       );
       continue;
     }
@@ -463,7 +469,7 @@ export function updateEnemyProjectiles(
     ) {
       const e = calculateProjectileEnergy(p, now);
       state.ship.energy = Math.max(0, state.ship.energy - e);
-      spawnParticles(p.x, p.y, e, '255, 68, 68', now);
+      spawnParticles(p.x, p.y, e, rgb, now);
       triggerShake(now);
       continue;
     }
@@ -484,7 +490,8 @@ export function drawEnemyProjectiles(now: number): void {
       (canvas.width * (1 - state.zoomLevel)) / 2;
     const zy = p.y * state.zoomLevel +
       (canvas.height * (1 - state.zoomLevel)) / 2;
-    context.fillStyle = `rgba(255, 68, 68, ${alpha})`;
+    const rgb = p.colorRGB ?? ENEMY_COLORS[0].rgb;
+    context.fillStyle = `rgba(${rgb}, ${alpha})`;
     context.beginPath();
     context.arc(zx, zy, PROJECTILE_RADIUS * state.zoomLevel, 0, Math.PI * 2);
     context.fill();

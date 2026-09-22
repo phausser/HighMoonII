@@ -7,6 +7,7 @@ import type { EnemyShipState } from './types.js';
 import { spawnProjectile } from './ship.js';
 import { initializeEnemyShip } from './enemy.js';
 import { startMusic } from './audio.js';
+import { pickEnemyColor } from './utils.js';
 
 function setInputByKey(key: string, isPressed: boolean): void {
   switch (key) {
@@ -34,6 +35,7 @@ function beginNewGame(now: number): void {
   } else {
     state.levelPhase = 'combat';
     state.levelIntroUntil = 0;
+    const enemyColor = pickEnemyColor();
     state.enemyShips = [
       {
         x: ENEMY_MARGIN_LEFT,
@@ -49,6 +51,8 @@ function beginNewGame(now: number): void {
         nextMoveAt: -1,
         entering: false,
         respawnAt: -1,
+        color: enemyColor.fill,
+        colorRGB: enemyColor.rgb,
       } as EnemyShipState,
     ];
     initializeEnemyShip(canvas.width, canvas.height);

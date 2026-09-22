@@ -37,8 +37,13 @@ export const MIN_ZOOM = 0.8;
 export const ENEMY_MARGIN_LEFT = 120;
 export const ENEMY_MAX_ASTEROID_DISTANCE_PX = 250;
 export const ENEMY_MAX_ENERGY = 100;
-export const ENEMY_COLOR = '#ff2244';
-export const ENEMY_COLOR_RGB = '255, 68, 68';
+export const ENEMY_COLORS = [
+  { fill: '#ff4444', rgb: '255, 68, 68' },
+  { fill: '#44ff44', rgb: '68, 255, 68' },
+  { fill: '#cc44ff', rgb: '204, 68, 255' },
+  { fill: '#ffe044', rgb: '255, 224, 68' },
+  { fill: '#ff8c44', rgb: '255, 140, 68' },
+];
 export const ENEMY_SPEED_Y = 180;
 export const ENEMY_ENTRY_SPEED = 300;
 export const ENEMY_FIRE_INTERVAL_MS = 2000;
