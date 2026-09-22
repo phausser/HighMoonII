@@ -11,11 +11,6 @@ export const MAX_ATTEMPTS_PER_ASTEROID = 240;
 export const ASTEROID_DENSITY = 0.0024;
 export const ASTEROID_GRAY_MIN = 40;
 export const ASTEROID_GRAY_MAX = 100;
-export const CRATER_COUNT_MIN = 3;
-export const CRATER_COUNT_MAX = 6;
-export const CRATER_RADIUS_MIN = 1;
-export const CRATER_RADIUS_MAX = 7;
-export const CRATER_EDGE_MARGIN = 19;
 
 export const SHIP_MARGIN_RIGHT = 120;
 export const SHIP_MAX_ASTEROID_DISTANCE_PX = 250;
