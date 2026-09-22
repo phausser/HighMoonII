@@ -131,7 +131,7 @@ function handleProjectileHitEnemy(projectile: Projectile, now: number): boolean 
       state.score += Math.max(1, 101 - state.enemyShotCount);
       state.enemyShotCount = 0;
       const anyActive = state.enemyShips.some((s) => s.active);
-      if (!anyActive) {
+      if (!anyActive && state.gameMode === 'endless') {
         state.nextEnemySpawnAt = now;
       }
     }

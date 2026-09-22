@@ -8,7 +8,7 @@ import {
   ENEMY_COLOR_RGB, ENEMY_SPEED_Y,
   ENEMY_MAX_COUNT, ENEMY_SPAWN_INTERVAL_MS,
   ENEMY_MIN_SEPARATION, ENEMY_SEPARATION_FORCE,
-  ENEMY_MAX_ASTEROID_DISTANCE_PX,
+  ENEMY_MAX_ASTEROID_DISTANCE_PX, LEVEL_INTRO_MS,
   PROJECTILE_SPEED, PROJECTILE_RADIUS,
   PROJECTILE_SHIP_COLLISION_GRACE_MS, PROJECTILE_GRAVITY_CONSTANT,
   PROJECTILE_GRAVITY_MIN_DISTANCE, PROJECTILE_MAX_GRAVITY_ACCELERATION,
@@ -70,6 +70,9 @@ function pickSafeY(excludeShip?: EnemyShipState): number {
 
 export function initializeEnemyShip(width: number, height: number): void {
   if (state.enemyShips.length === 0) {
+    if (state.gameActive && state.gameMode === 'level') {
+      return;
+    }
     state.enemyShips.push(makeEnemyShip());
   }
   const ship = state.enemyShips[0];
@@ -105,15 +108,59 @@ export function respawnEnemyShip(ship: EnemyShipState, now: number): void {
   state.enemyShotCount = 0;
 }
 
-function addEnemyShip(now: number): void {
+function addEnteringEnemy(
+  now: number,
+  y: number,
+  fireDelayMs: number,
+): void {
   const ship = makeEnemyShip();
+  const h = ship.length / 2;
   ship.x = -ship.length * 2;
-  ship.y = pickSafeY();
+  ship.y = clamp(y, h, canvas.height - h);
   ship.entering = true;
-  ship.lastFiredAt = now;
+  ship.lastFiredAt = now + fireDelayMs;
   ship.targetY = ship.y;
   state.enemyShips.push(ship);
+}
+
+function addEnemyShip(now: number): void {
+  addEnteringEnemy(now, pickSafeY(), 0);
   state.nextEnemySpawnAt = now + ENEMY_SPAWN_INTERVAL_MS;
+}
+
+function waveSlotY(index: number, count: number): number {
+  const margin = Math.max(90, canvas.height * 0.18);
+  const minY = margin;
+  const maxY = Math.max(minY, canvas.height - margin);
+  if (count <= 1) {
+    return canvas.height / 2;
+  }
+  return minY + ((maxY - minY) * index) / (count - 1);
+}
+
+function spawnLevelWave(now: number): void {
+  const count = Math.min(state.level, ENEMY_MAX_COUNT);
+  for (let index = 0; index < count; index++) {
+    const delay = Math.floor((index * ENEMY_FIRE_INTERVAL_MS) / count);
+    addEnteringEnemy(now, waveSlotY(index, count), delay);
+  }
+}
+
+function updateLevelRound(now: number): void {
+  if (state.levelPhase === 'intro') {
+    if (now < state.levelIntroUntil) {
+      return;
+    }
+    spawnLevelWave(now);
+    state.levelPhase = 'combat';
+    return;
+  }
+  const waveAlive = state.enemyShips.some((s) => s.active || s.entering);
+  if (!waveAlive) {
+    state.level += 1;
+    state.levelPhase = 'intro';
+    state.levelIntroUntil = now + LEVEL_INTRO_MS;
+  }
 }
 
 function simulateHitsPlayer(
@@ -314,6 +361,10 @@ export function updateEnemyShip(deltaSeconds: number, now: number): void {
     updateSingleEnemyShip(ship, deltaSeconds, now);
   }
   state.enemyShips = state.enemyShips.filter((s) => s.active || s.entering);
+  if (state.gameMode === 'level') {
+    updateLevelRound(now);
+    return;
+  }
   const activeCount = state.enemyShips.filter((s) => s.active).length;
   if (
     state.enemyShips.length < ENEMY_MAX_COUNT &&

@@ -43,6 +43,8 @@ export type Particle = {
   createdAt: number;
   colorRGB: string;
 };
+export type GameMode = 'endless' | 'level';
+export type LevelPhase = 'intro' | 'combat';
 export type EnemyShipState = {
   x: number;
   y: number;

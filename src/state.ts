@@ -1,4 +1,7 @@
-import type { Star, Asteroid, ShipState, InputState, Projectile, Particle, EnemyShipState } from './types.js';
+import type {
+  Star, Asteroid, ShipState, InputState, Projectile, Particle,
+  EnemyShipState, GameMode, LevelPhase,
+} from './types.js';
 import {
   SHIP_MAX_ENERGY, ENEMY_MAX_ENERGY, ENEMY_SPEED_Y, ENEMY_SPAWN_INTERVAL_MS,
   PROJECTILE_MAX_LIFETIME_MS,
@@ -64,6 +67,10 @@ export const state = {
   playerStillCheckX: 0,
   playerStillCheckY: 0,
   gameActive: false,
+  gameMode: 'endless' as GameMode,
+  level: 1,
+  levelPhase: 'combat' as LevelPhase,
+  levelIntroUntil: 0,
   score: 0,
   enemyShotCount: 0,
   nextEnemySpawnAt: ENEMY_SPAWN_INTERVAL_MS,

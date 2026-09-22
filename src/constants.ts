@@ -11,7 +11,6 @@ export const MAX_ATTEMPTS_PER_ASTEROID = 240;
 export const ASTEROID_DENSITY = 0.0024;
 export const ASTEROID_GRAY_MIN = 40;
 export const ASTEROID_GRAY_MAX = 100;
-
 export const SHIP_MARGIN_RIGHT = 120;
 export const SHIP_MAX_ASTEROID_DISTANCE_PX = 250;
 export const SHIP_MAX_ENERGY = 100;
@@ -60,6 +59,9 @@ export const ENEMY_STILL_AIM_SPREAD_RAD = 0.03;
 export const ENEMY_STILL_SIM_STEP = 1 / 60;
 export const ENEMY_STILL_SIM_ANGLE_OFFSETS = [0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2];
 export const ENEMY_STILL_SIM_Y_OFFSETS = [0, -80, 80, -160, 160, -240, 240, -320, 320];
+
+export const LEVEL_INTRO_MS = 3000;
+export const LEVEL_INTRO_FADE_MS = 500;
 
 export const PARTICLE_COUNT = 50;
 export const PARTICLE_MIN_RANGE = 25;
